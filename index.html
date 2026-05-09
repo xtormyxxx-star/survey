@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>반도체 R&D 디지털·AI 활용 유형 진단</title>
+  <style>
+    :root {
+      --bg: #eef8ff;
+      --card: #ffffff;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --primary-soft: #dff3ff;
+      --secondary: #38bdf8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #cfeeff;
+      --good: #0ea5e9;
+      --warn: #f59e0b;
+      --shadow: 0 18px 45px rgba(2, 132, 199, 0.12);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+      background: linear-gradient(180deg, #e0f4ff 0%, #f7fcff 45%, #eef8ff 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 28px;
+    }
+
+    .hero-main,
+    .hero-side,
+    .section,
+    .result-panel {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-main {
+      padding: 38px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.16;
+      letter-spacing: -0.045em;
+      color: #073b5f;
+    }
+
+    .hero-main p {
+      margin: 0;
+      max-width: 760px;
+      color: #475569;
+      font-size: 17px;
+    }
+
+    .hero-side {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f7fdff, #eaf8ff);
+      border: 1px solid #d9f1ff;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 28px;
+      color: var(--primary-dark);
+      line-height: 1.1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .notice {
+      padding: 16px;
+      border-radius: 16px;
+      background: #f0f9ff;
+      color: #075985;
+      font-size: 14px;
+      border: 1px solid #bae6fd;
+    }
+
+    .section {
+      padding: 30px;
+      margin-top: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-end;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #d9f1ff;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.03em;
+      color: #075985;
+    }
+
+    .section-desc {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .progress-box {
+      min-width: 180px;
+      text-align: right;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 180px;
+      height: 8px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: #dff3ff;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #38bdf8, #0284c7);
+      transition: width 0.25s ease;
+    }
+
+    .question-group {
+      margin-top: 28px;
+    }
+
+    .group-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #e0f4ff, #f8fdff);
+      border: 1px solid #cfeeff;
+      color: #075985;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .group-label small {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .question {
+      padding: 22px 0;
+      border-bottom: 1px solid #e6f5ff;
+    }
+
+    .question:last-child {
+      border-bottom: 0;
+    }
+
+    .question-title {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: -0.02em;
+    }
+
+    .qnum {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .scale label {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .scale input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scale span {
+      display: flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 8px;
+      border: 1px solid #cfeeff;
+      border-radius: 14px;
+      background: #f8fdff;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      transition: 0.18s ease;
+    }
+
+    .scale input:checked + span {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-color: #0284c7;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 32px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 15px 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      transition: 0.18s ease;
+      font-size: 15px;
+    }
+
+    .primary-btn {
+      color: #fff;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      box-shadow: 0 14px 28px rgba(2, 132, 199, 0.25);
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 34px rgba(2, 132, 199, 0.3);
+    }
+
+    .ghost-btn {
+      color: var(--primary-dark);
+      background: #e0f4ff;
+      border: 1px solid #bae6fd;
+    }
+
+    .result-panel {
+      display: none;
+      margin-top: 28px;
+      padding: 32px;
+      border: 2px solid #bae6fd;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+    }
+
+    .result-panel.show {
+      display: block;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .score-card {
+      padding: 28px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #0284c7, #38bdf8);
+      color: #fff;
+      box-shadow: 0 18px 36px rgba(2, 132, 199, 0.25);
+    }
+
+    .score-card .label {
+      font-size: 14px;
+      opacity: 0.9;
+      font-weight: 700;
+    }
+
+    .score-card .score {
+      margin-top: 8px;
+      font-size: 72px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+    }
+
+    .score-card .level {
+      margin-top: 18px;
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-weight: 800;
+    }
+
+    .type-card {
+      padding: 28px;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 1px solid #d9f1ff;
+    }
+
+    .type-card h3 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      color: #075985;
+      letter-spacing: -0.04em;
+    }
+
+    .type-card p {
+      margin: 0;
+      color: #475569;
+    }
+
+    .bars {
+      margin-top: 26px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 138px 1fr 42px;
+      gap: 12px;
+      align-items: center;
+      font-size: 14px;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #e0f4ff;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7dd3fc, #0284c7);
+      transition: width 0.6s ease;
+    }
+
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .insight {
+      padding: 18px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid #d9f1ff;
+    }
+
+    .insight h4 {
+      margin: 0 0 8px;
+      color: #075985;
+      font-size: 16px;
+    }
+
+    .insight p,
+    .insight ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    .insight p {
+      padding-left: 0;
+    }
+
+    .alert {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      color: #64748b;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero,
+      .result-grid,
+      .insight-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .progress-box {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding: 28px 14px 48px;
+      }
+
+      .hero-main,
+      .hero-side,
+      .section,
+      .result-panel {
+        padding: 22px;
+        border-radius: 18px;
+      }
+
+      .quick-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .scale {
+        grid-template-columns: 1fr;
+      }
+
+      .scale span {
+        justify-content: flex-start;
+        padding-left: 16px;
+      }
+
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .score-card .score {
+        font-size: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">반도체 R&D 진단형 설문</div>
+        <h1>디지털·AI 활용 유형 진단</h1>
+        <p>
+          반도체 연구개발 업무에서 데이터 활용, 분석·해석, 자동화·AI 활용, R&D 적용 역량을 진단합니다.
+          모든 문항에 응답하면 총점, 수준, 대표 유형, 추천 실습이 즉시 표시됩니다.
+        </p>
+      </div>
+
+      <aside class="hero-side">
+        <div class="quick-stats">
+          <div class="stat">
+            <strong>20</strong>
+            <span>진단 문항</span>
+          </div>
+          <div class="stat">
+            <strong>100</strong>
+            <span>총점 기준</span>
+          </div>
+          <div class="stat">
+            <strong>4</strong>
+            <span>진단 영역</span>
+          </div>
+          <div class="stat">
+            <strong>4</strong>
+            <span>대표 유형</span>
+          </div>
+        </div>
+        <div class="notice">
+          이 진단은 교육 실습용 자기점검 도구입니다. 실제 인사평가나 조직평가 목적이 아니라, 생성형 AI·HTML 실습과 연결하기 위한 분석 자료로 활용합니다.
+        </div>
+      </aside>
+    </header>
+
+    <section class="section" id="surveySection">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">진단 문항</h2>
+          <p class="section-desc">각 문항에 대해 현재 본인의 업무 수행 수준에 가장 가까운 답변을 선택하세요.</p>
+        </div>
+        <div class="progress-box">
+          <span id="progressText">0 / 20 응답</span>
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+      </div>
+
+      <form id="diagnosisForm">
+        <div id="questionsContainer"></div>
+
+        <div class="alert" id="alertBox">아직 응답하지 않은 문항이 있습니다. 모든 문항을 선택한 뒤 결과를 확인하세요.</div>
+
+        <div class="actions">
+          <button type="button" class="primary-btn" onclick="calculateResult()">진단 결과 보기</button>
+          <button type="button" class="ghost-btn" onclick="resetSurvey()">응답 초기화</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="result-panel" id="resultPanel">
+      <div class="result-grid">
+        <div class="score-card">
+          <div class="label">총점</div>
+          <div class="score"><span id="totalScore">0</span><small style="font-size:24px; letter-spacing:0;">점</small></div>
+          <div class="level" id="levelText">진단 수준</div>
+        </div>
+
+        <div class="type-card">
+          <h3 id="typeTitle">대표 유형</h3>
+          <p id="typeSummary">진단 결과 설명이 표시됩니다.</p>
+
+          <div class="bars">
+            <div class="bar-row">
+              <span>데이터 활용</span>
+              <div class="bar-track"><div class="bar-fill" id="barA"></div></div>
+              <span id="scoreA">0</span>
+            </div>
+            <div class="bar-row">
+              <span>분석·해석</span>
+              <div class="bar-track"><div class="bar-fill" id="barB"></div></div>
+              <span id="scoreB">0</span>
+            </div>
+            <div class="bar-row">
+              <span>자동화·AI</span>
+              <div class="bar-track"><div class="bar-fill" id="barC"></div></div>
+              <span id="scoreC">0</span>
+            </div>
+            <div class="bar-row">
+              <span>R&D 적용</span>
+              <div class="bar-track"><div class="bar-fill" id="barD"></div></div>
+              <span id="scoreD">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insight-grid">
+        <div class="insight">
+          <h4>강점</h4>
+          <ul id="strengthList"></ul>
+        </div>
+        <div class="insight">
+          <h4>보완점</h4>
+          <ul id="weaknessList"></ul>
+        </div>
+        <div class="insight">
+          <h4>추천 실습</h4>
+          <p id="practiceText"></p>
+        </div>
+      </div>
+
+      <p class="footer-note">결과는 브라우저 안에서만 계산됩니다. 별도 서버로 데이터가 전송되지 않습니다.</p>
+    </section>
+  </div>
+
+  <script>
+    const groups = [
+      {
+        key: 'A',
+        label: 'A. 데이터 활용 역량',
+        desc: '실험·공정·장비·품질 데이터 활용 수준',
+        questions: [
+          '나는 실험, 공정, 장비, 품질 데이터를 업무 판단에 자주 활용한다.',
+          '나는 데이터의 단위, 기준, 수집 조건을 확인한 뒤 분석한다.',
+          '나는 데이터 누락, 이상치, 중복값을 확인하는 절차를 알고 있다.',
+          '나는 실험 결과를 표나 그래프로 정리해 비교할 수 있다.',
+          '나는 데이터가 부족하거나 편향되어 있을 때 분석 한계를 설명할 수 있다.'
+        ]
+      },
+      {
+        key: 'B',
+        label: 'B. 분석·해석 역량',
+        desc: '데이터 기반 원인 분석과 판단 능력',
+        questions: [
+          '나는 수율 저하, 불량 증가, 성능 편차의 원인을 데이터로 추적하려고 한다.',
+          '나는 단순 평균뿐 아니라 조건별 차이, 추세, 패턴을 함께 확인한다.',
+          '나는 분석 결과를 근거, 해석, 시사점으로 구분해 정리할 수 있다.',
+          '나는 분석 결과가 실제 공정 또는 연구 조건 개선으로 이어지도록 정리한다.',
+          '나는 데이터만으로 단정하기 어려운 내용은 추가 검증 필요사항으로 분리한다.'
+        ]
+      },
+      {
+        key: 'C',
+        label: 'C. 자동화·AI 활용 역량',
+        desc: '반복 업무 자동화와 생성형 AI 활용 수준',
+        questions: [
+          '나는 반복적인 데이터 정리 작업을 자동화할 필요성을 느낀다.',
+          '나는 Excel 함수, Python, 매크로, AI 도구 중 하나 이상을 활용해 업무를 줄여본 경험이 있다.',
+          '나는 생성형 AI에게 원하는 결과를 얻기 위해 목적, 조건, 출력 형식을 구체적으로 지시할 수 있다.',
+          '나는 AI가 만든 결과를 그대로 쓰지 않고 오류나 근거 부족 여부를 검토한다.',
+          '나는 AI를 활용해 보고서 초안, 코드, 데이터 요약, 시각화 아이디어를 만들어볼 수 있다.'
+        ]
+      },
+      {
+        key: 'D',
+        label: 'D. R&D 업무 적용 역량',
+        desc: '연구개발 산출물과 의사결정으로 연결하는 능력',
+        questions: [
+          '나는 실험 결과를 다음 실험 조건이나 개선 방향으로 연결할 수 있다.',
+          '나는 연구개발 결과를 비전문가도 이해할 수 있게 요약할 수 있다.',
+          '나는 기술 비교, 논문·특허 조사, 경쟁사 분석 결과를 구조화할 수 있다.',
+          '나는 연구개발 데이터를 기반으로 의사결정용 대시보드나 요약 자료를 만들 필요성을 느낀다.',
+          '나는 생성형 AI를 R&D 업무 보조도구로 활용할 구체적인 업무 장면을 떠올릴 수 있다.'
+        ]
+      }
+    ];
+
+    const scaleLabels = [
+      '1점<br>전혀 그렇지 않다',
+      '2점<br>그렇지 않은 편이다',
+      '3점<br>보통이다',
+      '4점<br>그런 편이다',
+      '5점<br>매우 그렇다'
+    ];
+
+    const typeInfo = {
+      A: {
+        title: '데이터 정리·관리형',
+        summary: '실험, 공정, 장비, 품질 데이터를 다루는 기본 감각이 강한 유형입니다. 데이터의 기준, 단위, 누락값, 이상치를 확인하는 데 강점이 있습니다.',
+        strengths: ['데이터 기준과 수집 조건을 확인하는 습관', '표와 그래프를 통한 비교 정리 역량', '분석 한계와 데이터 품질에 대한 인식'],
+        weaknesses: ['데이터 정리에서 의사결정 자료로 전환하는 훈련 필요', '분석 결과를 시사점으로 구조화하는 연습 필요', '자동화 도구 활용 범위 확장 필요'],
+        practice: '실험 데이터 전처리 → 조건별 비교표 생성 → 반응형 HTML 요약표 만들기'
+      },
+      B: {
+        title: '원인 분석·해석형',
+        summary: '수율 저하, 성능 편차, 불량 원인 등을 데이터 기반으로 해석하려는 성향이 강한 유형입니다. 조건별 차이와 패턴을 찾는 데 강점이 있습니다.',
+        strengths: ['공정·성능 문제의 원인 후보 도출', '조건별 차이와 추세를 함께 보는 해석력', '근거와 시사점을 분리하는 판단 습관'],
+        weaknesses: ['분석 결과를 공유 자료로 정리하는 역량 보완 필요', '대시보드와 보고서 자동화 경험 확대 필요', '추가 검증 계획까지 연결하는 구조화 필요'],
+        practice: '공정 이상 원인 후보 분석 → 시사점 도출 → R&D 개선 제안 HTML 리포트 만들기'
+      },
+      C: {
+        title: '자동화·AI 확장형',
+        summary: '반복 데이터 정리, 보고서 작성, 시각화, 문헌 조사 업무를 자동화하려는 관심이 높은 유형입니다. 생성형 AI 활용 실습과 가장 직접적으로 연결됩니다.',
+        strengths: ['반복 업무 자동화에 대한 높은 필요 인식', '생성형 AI 지시문 구성 가능성', '보고서·코드·요약·시각화 보조 활용 역량'],
+        weaknesses: ['AI 결과의 기술적 타당성 검토 기준 필요', '민감 데이터 입력 제한과 보안 기준 숙지 필요', 'AI 산출물을 R&D 의사결정 구조로 연결하는 훈련 필요'],
+        practice: '생성형 AI로 실험 결과 요약 → HTML 대시보드 생성 → GitHub Pages 배포'
+      },
+      D: {
+        title: 'R&D 기획·적용형',
+        summary: '실험 결과, 기술 조사, 경쟁사 분석, 논문·특허 정보를 연구개발 방향성으로 연결하는 데 강점이 있는 유형입니다.',
+        strengths: ['개별 데이터를 연구개발 방향성으로 연결', '비전문가 대상 설명과 요약 역량', '기술 비교와 로드맵 구조화 역량'],
+        weaknesses: ['기획 판단을 뒷받침하는 실제 데이터 처리 경험 필요', '자동화·AI 도구 활용을 통한 실행력 보완 필요', '정량 지표 기반 대시보드 설계 훈련 필요'],
+        practice: '기술 조사 결과 → R&D 로드맵 → 반응형 HTML 기술 브리프 만들기'
+      }
+    };
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      let html = '';
+      let number = 1;
+
+      groups.forEach(group => {
+        html += `<div class="question-group"><div class="group-label"><span>${group.label}</span><small>${group.desc}</small></div>`;
+        group.questions.forEach(question => {
+          html += `
+            <div class="question">
+              <div class="question-title"><span class="qnum">${number}</span><span>${question}</span></div>
+              <div class="scale">
+                ${[1, 2, 3, 4, 5].map(value => `
+                  <label>
+                    <input type="radio" name="q${number}" value="${value}" data-group="${group.key}" onchange="updateProgress()" />
+                    <span>${scaleLabels[value - 1]}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>`;
+          number++;
+        });
+        html += '</div>';
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateProgress() {
+      const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+      const total = 20;
+      document.getElementById('progressText').textContent = `${answered} / ${total} 응답`;
+      document.getElementById('progressBar').style.width = `${(answered / total) * 100}%`;
+      if (answered === total) {
+        document.getElementById('alertBox').classList.remove('show');
+      }
+    }
+
+    function getLevel(total) {
+      if (total <= 39) return '기초 인식형';
+      if (total <= 59) return '업무 적용 준비형';
+      if (total <= 79) return '데이터 기반 개선형';
+      return 'R&D 자동화 선도형';
+    }
+
+    function calculateResult() {
+      const checked = document.querySelectorAll('input[type="radio"]:checked');
+      if (checked.length < 20) {
+        document.getElementById('alertBox').classList.add('show');
+        document.getElementById('surveySection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      const scores = { A: 0, B: 0, C: 0, D: 0 };
+      checked.forEach(input => {
+        scores[input.dataset.group] += Number(input.value);
+      });
+
+      const total = scores.A + scores.B + scores.C + scores.D;
+      const priority = ['C', 'D', 'B', 'A'];
+      const maxScore = Math.max(scores.A, scores.B, scores.C, scores.D);
+      const typeKey = priority.find(key => scores[key] === maxScore);
+      const info = typeInfo[typeKey];
+
+      document.getElementById('totalScore').textContent = total;
+      document.getElementById('levelText').textContent = getLevel(total);
+      document.getElementById('typeTitle').textContent = info.title;
+      document.getElementById('typeSummary').textContent = info.summary;
+
+      document.getElementById('scoreA').textContent = scores.A;
+      document.getElementById('scoreB').textContent = scores.B;
+      document.getElementById('scoreC').textContent = scores.C;
+      document.getElementById('scoreD').textContent = scores.D;
+
+      document.getElementById('barA').style.width = `${(scores.A / 25) * 100}%`;
+      document.getElementById('barB').style.width = `${(scores.B / 25) * 100}%`;
+      document.getElementById('barC').style.width = `${(scores.C / 25) * 100}%`;
+      document.getElementById('barD').style.width = `${(scores.D / 25) * 100}%`;
+
+      document.getElementById('strengthList').innerHTML = info.strengths.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('weaknessList').innerHTML = info.weaknesses.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('practiceText').textContent = info.practice;
+
+      const panel = document.getElementById('resultPanel');
+      panel.classList.add('show');
+      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetSurvey() {
+      document.getElementById('diagnosisForm').reset();
+      document.getElementById('resultPanel').classList.remove('show');
+      document.getElementById('alertBox').classList.remove('show');
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuestions();
+    updateProgress();
+  </script>
+</body>
+</html>
