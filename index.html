@@ -466,6 +466,85 @@
       display: block;
     }
 
+
+
+    .submit-box {
+      margin-top: 24px;
+      padding: 22px;
+      border-radius: 20px;
+      background: #ffffff;
+      border: 1px solid #d9f1ff;
+    }
+
+    .submit-box h4 {
+      margin: 0 0 8px;
+      color: #075985;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .submit-box p {
+      margin: 0 0 16px;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .submit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .submit-field label {
+      display: block;
+      margin-bottom: 6px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .submit-field input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid #cfeeff;
+      background: #f8fdff;
+      color: #0f172a;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .submit-field input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .submit-status {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .submit-status.show {
+      display: block;
+    }
+
+    .submit-status.success {
+      background: #ecfeff;
+      border: 1px solid #a5f3fc;
+      color: #155e75;
+    }
+
+    .submit-status.error {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+    }
+
     .footer-note {
       margin-top: 22px;
       color: #64748b;
@@ -523,6 +602,10 @@
 
       .score-card .score {
         font-size: 56px;
+      }
+
+      .submit-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -640,11 +723,44 @@
         </div>
       </div>
 
-      <p class="footer-note">결과는 브라우저 안에서만 계산됩니다. 별도 서버로 데이터가 전송되지 않습니다.</p>
+
+      <div class="submit-box">
+        <h4>결과 제출</h4>
+        <p>아래 정보를 입력한 뒤 제출하면 진단 결과가 Google Sheets에 저장됩니다.</p>
+
+        <div class="submit-grid">
+          <div class="submit-field">
+            <label for="respondentName">이름</label>
+            <input type="text" id="respondentName" placeholder="예: 김OO" />
+          </div>
+          <div class="submit-field">
+            <label for="respondentOrg">소속/부서</label>
+            <input type="text" id="respondentOrg" placeholder="예: R&D팀" />
+          </div>
+          <div class="submit-field">
+            <label for="respondentEmail">이메일 또는 식별값</label>
+            <input type="text" id="respondentEmail" placeholder="예: name@example.com" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="primary-btn" onclick="submitResult()">결과 제출하기</button>
+        </div>
+
+        <div class="submit-status" id="submitStatus"></div>
+      </div>
+
+      <p class="footer-note">결과 제출 버튼을 누른 경우에만 입력 정보와 진단 결과가 Google Sheets로 전송됩니다.</p>
     </section>
   </div>
 
   <script>
+    // 1단계: Google Apps Script 배포 후 발급받은 웹앱 URL을 아래에 붙여넣으세요.
+    // 예: const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxxxxxx/exec';
+    const SCRIPT_URL = '여기에_Google_Apps_Script_웹앱_URL_입력';
+
+    let latestResult = null;
+
     const groups = [
       {
         key: 'A',
@@ -799,6 +915,23 @@
       const typeKey = priority.find(key => scores[key] === maxScore);
       const info = typeInfo[typeKey];
 
+      latestResult = {
+        submittedAt: new Date().toISOString(),
+        totalScore: total,
+        level: getLevel(total),
+        typeKey: typeKey,
+        typeTitle: info.title,
+        scoreA: scores.A,
+        scoreB: scores.B,
+        scoreC: scores.C,
+        scoreD: scores.D,
+        answers: Array.from(checked).map(input => ({
+          question: input.name,
+          value: Number(input.value),
+          group: input.dataset.group
+        }))
+      };
+
       document.getElementById('totalScore').textContent = total;
       document.getElementById('levelText').textContent = getLevel(total);
       document.getElementById('typeTitle').textContent = info.title;
@@ -827,9 +960,67 @@
       document.getElementById('diagnosisForm').reset();
       document.getElementById('resultPanel').classList.remove('show');
       document.getElementById('alertBox').classList.remove('show');
+      latestResult = null;
+      const status = document.getElementById('submitStatus');
+      if (status) {
+        status.className = 'submit-status';
+        status.textContent = '';
+      }
       updateProgress();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+
+    function showSubmitStatus(message, type) {
+      const status = document.getElementById('submitStatus');
+      status.textContent = message;
+      status.className = `submit-status show ${type}`;
+    }
+
+    async function submitResult() {
+      if (!latestResult) {
+        showSubmitStatus('먼저 진단 결과 보기를 눌러 결과를 계산하세요.', 'error');
+        return;
+      }
+
+      if (!SCRIPT_URL || SCRIPT_URL.includes('여기에_')) {
+        showSubmitStatus('Google Apps Script 웹앱 URL이 아직 입력되지 않았습니다.', 'error');
+        return;
+      }
+
+      const respondentName = document.getElementById('respondentName').value.trim();
+      const respondentOrg = document.getElementById('respondentOrg').value.trim();
+      const respondentEmail = document.getElementById('respondentEmail').value.trim();
+
+      if (!respondentName || !respondentOrg) {
+        showSubmitStatus('이름과 소속/부서는 반드시 입력하세요.', 'error');
+        return;
+      }
+
+      const payload = {
+        respondentName,
+        respondentOrg,
+        respondentEmail,
+        ...latestResult
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        showSubmitStatus('제출되었습니다. Google Sheets에서 저장 여부를 확인하세요.', 'success');
+      } catch (error) {
+        console.error(error);
+        showSubmitStatus('제출 중 오류가 발생했습니다. Apps Script URL과 배포 권한을 확인하세요.', 'error');
+      }
+    }
+
 
     renderQuestions();
     updateProgress();
